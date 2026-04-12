@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Özel Sohbet Odası</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1e1e1e; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        #chatbox { width: 400px; height: 300px; border: 1px solid #444; background-color: #2d2d2d; overflow-y: scroll; padding: 10px; margin-bottom: 10px; border-radius: 8px; }
+        .message { margin-bottom: 8px; padding: 8px; border-radius: 5px; background-color: #3d3d3d; }
+        .my-message { background-color: #005c4b; text-align: right; }
+        input, button { padding: 10px; border: none; border-radius: 5px; margin: 5px; outline: none; }
+        button { background-color: #00a884; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #008f6f; }
+        #controls { display: flex; gap: 5px; width: 420px; }
+        #messageInput { flex-grow: 1; }
+    </style>
+</head>
+<body>
+
+    <h2>Özel Ağ</h2>
+    
+    <div id="login">
+        <input type="text" id="username" placeholder="Adını gir..." autocomplete="off">
+        <button onclick="connect()">Bağlan</button>
+    </div>
+
+    <div id="chatbox"></div>
+
+    <div id="controls" style="display: none;">
+        <input type="text" id="messageInput" placeholder="Mesaj yaz..." autocomplete="off">
+        <button onclick="sendMessage()">Gönder</button>
+    </div>
+
+    <script>
+        let ws;
+        let myName = "";
+
+        function connect() {
+            myName = document.getElementById("username").value;
+            if (!myName) return alert("Lütfen bir isim gir!");
+
+            // WebSocket bağlantısını başlat
+            let protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+            let host = window.location.host;
+            ws = new WebSocket(`${protocol}${host}/ws/${myName}`);
+
+            ws.onopen = function() {
+                document.getElementById("login").style.display = "none";
+                document.getElementById("controls").style.display = "flex";
+                appendMessage("Sistem: Bağlantı kuruldu.", "system");
+            };
+
+            ws.onmessage = function(event) {
+                // Gelen mesajları ekrana yazdır
+                appendMessage(event.data, "other");
+            };
+
+            ws.onclose = function(event) {
+                if (event.code === 1008) {
+                    appendMessage("Sistem: Kapasite dolu. Sadece 2 kişi bağlanabilir.", "system");
+                } else {
+                    appendMessage("Sistem: Bağlantı koptu.", "system");
+                }
+            };
+        }
+
+        function sendMessage() {
+            let input = document.getElementById("messageInput");
+            if (ws && input.value) {
+                ws.send(input.value);
+                appendMessage(`Sen: ${input.value}`, "my-message");
+                input.value = "";
+            }
+        }
+
+        function appendMessage(text, className) {
+            let chatbox = document.getElementById("chatbox");
+            let msgDiv = document.createElement("div");
+            msgDiv.className = `message ${className}`;
+            msgDiv.innerText = text;
+            chatbox.appendChild(msgDiv);
+            chatbox.scrollTop = chatbox.scrollHeight; // Otomatik aşağı kaydır
+        }
+
+        // Enter tuşu ile mesaj gönderme
+        document.getElementById("messageInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
