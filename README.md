@@ -1,4 +1,4 @@
-# 🔒 FastAPI Private Chat
+# 🔒 FastAPI Özel Ağ Sohbeti
 
 Bu proje, **FastAPI** ve **WebSockets** kullanılarak geliştirilmiş, uçtan uca anlık iletişim sağlayan, hafif ve tamamen izole bir özel mesajlaşma sistemidir. Sistem maksimum 2 kişilik odalarla sınırlı olup, veritabanı kullanmadığı için mesajlar sunucuda tutulmaz (ephemeral).
 
